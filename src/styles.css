@@ -1,0 +1,274 @@
+:root {
+    --bg-top:    #eef5ff;
+    --bg-mid:    #cfe0f2;
+    --bg-bottom: #a8c5e0;
+    --ink:       #16283a;
+    --card:      #f9fcff;
+    --line:      #16283a;
+    --accent:    #a2ff85;
+    --cyan:      #76e6ff;
+    --red:       #ff7676;
+}
+
+* { box-sizing: border-box; }
+
+#root {
+    display: flex;
+    justify-content: center;
+    width: 100%;
+}
+
+body {
+    margin: 0;
+    min-height: 100vh;
+    padding: 48px 20px 64px;
+    font-family: 'Inter', sans-serif;
+    font-size: 18px;
+    color: var(--ink);
+
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+
+    /* фон: градиент + ромбовидная сетка + полупрозрачные ромбы-плитки */
+    background-color: var(--bg-mid);
+    background-image:
+        /* тонкие диагональные линии (ромбы) */
+        repeating-linear-gradient(
+            45deg,
+            rgba(22, 40, 58, 0.055) 0 1px,
+            transparent 1px 28px
+        ),
+        repeating-linear-gradient(
+            -45deg,
+            rgba(22, 40, 58, 0.055) 0 1px,
+            transparent 1px 28px
+        ),
+        /* мягкие ромбы-плитки */
+        linear-gradient(135deg, rgba(255, 255, 255, 0.22) 25%, transparent 25%) -20px 0 / 40px 40px,
+        linear-gradient(225deg, rgba(255, 255, 255, 0.22) 25%, transparent 25%) -20px 0 / 40px 40px,
+        linear-gradient(315deg, rgba(255, 255, 255, 0.22) 25%, transparent 25%) 0 0 / 40px 40px,
+        linear-gradient(45deg,  rgba(255, 255, 255, 0.22) 25%, transparent 25%) 0 0 / 40px 40px,
+        /* базовый градиент */
+        linear-gradient(160deg, var(--bg-top) 0%, var(--bg-mid) 55%, var(--bg-bottom) 100%);
+    background-attachment: fixed;
+}
+
+/* ---------- внешняя рамка ---------- */
+
+.app-board {
+    position: relative;
+    width: 100%;
+    max-width: 560px;
+    padding: 30px 28px 32px;
+
+    /* светлая подложка + едва заметные ромбы внутри рамки */
+    background:
+        linear-gradient(rgba(249, 252, 255, 0.94), rgba(249, 252, 255, 0.94)),
+        repeating-linear-gradient(
+            45deg,
+            rgba(22, 40, 58, 0.05) 0 1px,
+            transparent 1px 18px
+        ),
+        repeating-linear-gradient(
+            -45deg,
+            rgba(22, 40, 58, 0.05) 0 1px,
+            transparent 1px 18px
+        );
+
+    border: 3px solid var(--line);
+    border-radius: 6px; /* почти квадратные углы; можно 0 для строгой квадратности */
+    box-shadow:
+        10px 10px 0 var(--line),
+        0 20px 45px rgba(22, 40, 58, 0.2);
+}
+
+/* декоративный ромбик на верхней грани рамки */
+.app-board::before {
+    content: "";
+    position: absolute;
+    top: -11px;
+    left: 50%;
+    width: 16px;
+    height: 16px;
+    transform: translateX(-50%) rotate(45deg);
+    background: var(--accent);
+    border: 3px solid var(--line);
+}
+
+h1 {
+    margin: 0 0 14px;
+    font-size: clamp(24px, 5vw, 32px);
+    text-decoration: underline;
+    text-decoration-thickness: 3px;
+    text-underline-offset: 7px;
+    text-align: center;
+}
+
+/* ---------- форма ---------- */
+
+.task-form {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: center;
+    gap: 10px;
+    margin-top: 8px;
+}
+
+.task-form label {
+    width: 100%;
+    text-align: center;
+    font-size: 16px;
+}
+
+.create-new-task {
+    flex: 1 1 220px;
+    font-size: 18px;
+    padding: 10px 14px;
+    border: 2px solid var(--line);
+    border-radius: 8px;
+    background: #fff;
+    transition: box-shadow .15s ease, transform .15s ease;
+}
+
+.create-new-task:focus {
+    outline: none;
+    box-shadow: 0 0 0 4px rgba(118, 230, 255, 0.65);
+}
+
+.btn {
+    font-size: 18px;
+    border-radius: 8px;
+    padding: 10px 16px;
+    border: 2px solid var(--line);
+    background: #fff;
+    cursor: pointer;
+    transition: background-color .15s ease, transform .1s ease, box-shadow .15s ease;
+    box-shadow: 3px 3px 0 var(--line);
+}
+
+.btn:hover { background-color: var(--accent); }
+.btn:active {
+    transform: translate(2px, 2px);
+    box-shadow: 1px 1px 0 var(--line);
+}
+
+/* ---------- список задач ---------- */
+
+.taskList {
+    list-style: none;
+    margin: 28px 0 0;
+    padding: 4px 6px 4px 0;
+    width: 100%;
+    display: flex;
+    flex-direction: column;
+    gap: 18px;
+
+    /* если задач много — скроллим внутри рамки */
+    max-height: 52vh;
+    overflow-y: auto;
+}
+
+/* заглушка, когда задач нет */
+.taskList:empty::after {
+    content: "пока пусто — добавь первую задачу ↑";
+    display: block;
+    padding: 26px 12px;
+    text-align: center;
+    font-size: 16px;
+    opacity: .65;
+    border: 2px dashed rgba(22, 40, 58, 0.35);
+    border-radius: 10px;
+}
+
+.taskList::-webkit-scrollbar { width: 8px; }
+.taskList::-webkit-scrollbar-track { background: transparent; }
+.taskList::-webkit-scrollbar-thumb {
+    background: rgba(22, 40, 58, 0.25);
+    border-radius: 99px;
+}
+
+.new-task-class {
+    display: flex;
+    flex-direction: column;
+    width: 100%;
+    padding: 12px 16px;
+    background: var(--card);
+    border: 2px solid var(--line);
+    border-radius: 10px;
+    box-shadow: 5px 5px 0 rgba(22, 40, 58, 0.85);
+    transition: transform .15s ease, box-shadow .15s ease;
+}
+
+.new-task-class:hover {
+    transform: translate(-1px, -1px);
+    box-shadow: 7px 7px 0 rgba(22, 40, 58, 0.85);
+}
+
+.new-task-class h3 {
+    text-align: center;
+    border-bottom: 2px solid var(--line);
+    padding-bottom: 8px;
+    margin: 0 4px 8px;
+    overflow-wrap: anywhere;
+}
+
+.description-text-area {
+    resize: none;
+    overflow: hidden;
+    min-height: 1.4em;
+    font: inherit;
+    border: none;
+    outline: none;
+    border-bottom: 2px solid rgba(22, 40, 58, 0.35);
+    padding: 0 0 8px 0;
+    margin: 0 4px 8px;
+    line-height: 1.4;
+    background: transparent;
+}
+
+.description-text-area:focus {
+    border-bottom-color: var(--line);
+}
+
+/* ---------- кнопки внутри задачи ---------- */
+
+.buttons-in-task {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+    margin-top: auto;
+}
+
+.buttons-in-task button {
+    font-size: 16px;
+    border-radius: 8px;
+    padding: 8px 10px;
+    border: 2px solid var(--line);
+    background: #fff;
+    cursor: pointer;
+    transition: background-color .15s ease, transform .1s ease;
+}
+
+.buttons-in-task button:active {
+    transform: translate(1px, 1px);
+}
+
+.up-button:hover,
+.down-button:hover      { background-color: var(--cyan); }
+.delete-task-btn:hover  { background-color: var(--red); }
+.complete-button:hover  { background-color: var(--accent); }
+
+/* ---------- выполненная задача ---------- */
+
+.new-task-class.completed {
+    background: #eef4fa;
+    box-shadow: 3px 3px 0 rgba(22, 40, 58, 0.45);
+}
+
+.new-task-class.completed h3,
+.new-task-class.completed .description-text-area {
+    text-decoration: line-through;
+    opacity: .6;
+}
